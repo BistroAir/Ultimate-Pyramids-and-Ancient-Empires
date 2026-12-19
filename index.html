@@ -1437,7 +1437,10 @@ function dpSave() {
   localStorage.setItem(dpKey(port,'checks'), JSON.stringify(states));
   var customs = [];
   document.querySelectorAll('#dp-checklist li[data-custom]').forEach(function(li){
-    customs.push(li.querySelector('label').textContent);
+    customs.push({
+      key: li.querySelector('input').dataset.key,
+      text: li.querySelector('label').textContent
+    });
   });
   localStorage.setItem(dpKey(port,'customs'), JSON.stringify(customs));
   var note = document.getElementById('dp-saved-note');
@@ -1470,13 +1473,16 @@ function dpLoadPort(port) {
     li.appendChild(cb); li.appendChild(lbl);
     ul.appendChild(li);
   });
-  savedCustoms.forEach(function(text) { dpAddCustomItem(text, savedChecks); });
+  savedCustoms.forEach(function(item) {
+    if (typeof item === 'string') dpAddCustomItem(item, savedChecks);
+    else dpAddCustomItem(item.text, savedChecks, item.key);
+  });
 }
 
-function dpAddCustomItem(text, savedChecks) {
+function dpAddCustomItem(text, savedChecks, savedKey) {
   if (!text.trim()) return;
   var ul = document.getElementById('dp-checklist');
-  var key = 'custom_' + Date.now() + '_' + Math.random();
+  var key = savedKey || 'custom_' + Date.now() + '_' + Math.random();
   var li = document.createElement('li');
   li.dataset.custom = '1';
   var cb = document.createElement('input');
